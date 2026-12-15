@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a1116">
+<title>零号大坝 · 物资地标卡 | 护航向导</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg width="28" height="32" viewBox="0 0 28 32" fill="none" aria-hidden="true"><path d="M14 30C10 26 2 18 2 13A12 12 0 0126 13Q26 19 14 30Z" stroke="currentColor" stroke-width="2.5"/><path d="M9 18L12 9L21 6L17 15Z" fill="currentColor"/></svg>护航向导</div>
+  <div class="subtitle">零号大坝 <i>/</i> 物资地标卡</div>
+  <div class="spacer"></div>
+  <button id="help" title="排序与证据说明">排序说明</button><button id="export" class="border" title="导出所有卡片及当前核查记录">导出核查表</button>
+  <button id="openCatalog" class="mobile border">目录筛选</button>
+</header>
+<main>
+  <aside id="catalog" class="sidebar">
+    <div class="control">
+      <div class="bar"><h2>物资目录 <small id="count"></small></h2><button class="link" id="reset">重置</button><button class="mobile" data-dismiss>关闭</button></div>
+      <div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg><input type="search" aria-label="搜索物品、容器和地标" id="query" placeholder="搜物品、容器或地标" autocomplete="off"></div>
+      <div class="fields">
+        <select id="zone" aria-label="选择分区"><option value="">全部区域</option></select>
+        <select id="filter" aria-label="线索分类">
+          <option value="all">全部线索</option><option value="lead">优先 8 张</option><option value="freq">作者称高频</option><option value="value">高值线索</option><option value="seen">实物可见</option><option value="cond">机密与活动</option><option value="doubt">存疑点位</option>
+        </select>
+        <select id="sort" aria-label="排序"><option value="prior">按优先级</option><option value="time">按原片顺序</option></select>
+        <select id="status" aria-label="核查状态"><option value="all">全部状态</option><option>待核查</option><option>已核实</option><option>有疑问</option></select>
+      </div>
+    </div>
+    <div id="list" aria-label="地标卡列表"></div>
+    <div class="tally"><div id="progress"></div><div class="track"><div id="meter"></div></div></div>
+  </aside>
+  <section id="viewer">
+    <div class="mobile mobileNav"><button id="openMap">分区地图</button><button id="more">核查与回放</button><button id="mobileSave">保存单卡</button></div>
+    <canvas id="card" width="1080" height="1920" tabindex="0" role="button" aria-label="点开原片截图"></canvas>
+    <div id="empty" hidden>没有匹配的地标卡<button id="clear" class="border">查看全部</button></div>
+    <nav><button id="prev" class="border">‹　上一张</button><span id="position" aria-live="polite"></span><button id="next" class="solid">下一张　›</button></nav>
+  </section>
+  <aside class="sidebar" id="inspector">
+    <div class="bar mobile"><h2>地标核查</h2><button data-dismiss>关闭</button></div>
+    <section id="mapPanel">
+      <div class="bar"><h2>分区地图</h2><button class="link" id="allZones">全部区域</button></div>
+      <div id="map"><img id="mapPic" alt="原视频 00:08 零号大坝全局分区示意图"></div>
+      <div id="areas"></div>
+    </section>
+    <section id="evidence">
+      <div class="bar"><h2>原片核查</h2><span id="category"></span></div>
+      <div id="facts"></div>
+      <div class="actionrow"><button class="border" id="still">原图</button><button class="border" id="play">▶ 回放</button><button class="border" id="save">保存卡片</button></div>
+      <textarea id="note" rows="2" maxlength="600" placeholder="核查备注，例如模式、实测次数和估值" aria-label="核查备注"></textarea>
+      <div class="actionrow"><button id="yes" class="border">✓ 已核实</button><button id="no" class="border">? 有疑问</button></div>
+      <div class="bar tiny"><span id="saveStatus">记录保存在当前浏览器</span><button id="pending" class="link">恢复待核查</button></div>
+    </section>
+    <div class="foot">分区取自片头与解说，养护站单列。<br>画面中的路线仅供定位。<a href="https://www.playdeltaforce.com/act/mapswiki/" target="_blank" rel="noopener noreferrer">对照官方地图 ↗</a></div>
+  </aside>
+</main>
+<dialog id="modal"><div class="bar"><h2 id="modalTitle"></h2><button id="close" aria-label="关闭">关闭　×</button></div>
+  <section id="instructions" hidden>
+    <p>前 5 张优先核查作者明确说出货率较高、且提到大红或拍到高值物资的点位。第 6–8 张为实拍高值物，作者未给概率。其后依次为高频线索、高值线索、其他物资、普通点位、条件补充和存疑点位。</p>
+    <p>“高频”沿用作者经验，可能指整排柜子或一类物资。高值参考解说中的“大红”和片内物品品质。没有开箱总数和统一价格，无法据此计算实际爆率或平均收益。左侧地图上的物品插图只作提示。</p>
+    <p>机密模式及活动补充单独收录。若房间有门卡、任务或首次奖励条件，先核对条件。普通和机密的适用范围按视频原话保留，赛季未知。</p>
+    <p>点卡面可放大原图，点黑底时间码回放原片。左右滑动或用键盘方向键翻卡。选择“回放”可从讲解前一秒跳回本机原片。单卡和目录可离线浏览。</p>
+    <p>核查状态以截图秒数为索引，只存于当前浏览器。换设备或清缓存前请导出核查表。导出包含全部点位和备注。</p>
+  </section>
+  <section id="media" hidden>
+    <img id="original" alt="原片证据帧"><video id="player" controls playsinline preload="none" hidden></video>
+    <div class="bar" id="frameNav"><button id="base" class="border"></button><button id="confirm" class="border"></button></div>
+    <p id="context"></p>
+    <div id="pick" hidden><p id="pickMsg"></p><label class="border">选择本机的《普坝攻略0.mp4》<input type="file" accept="video/*" id="file" hidden></label></div>
+  </section>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script id="data" type="application/json">/*DATA*/</script>
+<script>/*CODE*/</script>
+</body>
+</html>

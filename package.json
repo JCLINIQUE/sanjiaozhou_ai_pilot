@@ -1,0 +1,15 @@
+{
+  "name":"dam-landmarks",
+  "private":true,
+  "version":"1.0.0",
+  "description":"本地视频物资点标注、手机卡片生成与核查",
+  "scripts":{
+    "build":"node scripts/build.cjs",
+    "render":"node scripts/render.cjs",
+    "prepare":"node scripts/prepare.cjs",
+    "test":"node scripts/check.cjs",
+    "start":"node scripts/serve.cjs"
+  },
+  "engines":{"node":">=20.19"},
+  "devDependencies":{"playwright":"1.62.1","sharp":"0.35.6"}
+}
